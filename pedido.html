@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arma tu Pedido - Dulces Capas</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍧</text></svg>"></head>
+<body>
+
+    <header>
+        <div class="logo">🍧 Dulces Capas</div>
+        <nav>
+            <a href="index.html">⬅ Volver al Inicio</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>¡Arma tu Vaso Ideal!</h1>
+        <p class="description">Selecciona tus favoritos y envíanos el pedido por WhatsApp.</p>
+
+        <form id="formulario-pedido" class="form-pedido">
+            
+            <div class="form-section">
+                <h3>1. Elige el Tamaño</h3>
+                
+                <div class="radio-group">
+                    
+                    <label class="option-card">
+                        <input type="radio" name="tamano" value="Pequeño (S/6)" checked>
+                        <div class="card-content">
+                            <span>Pequeño</span>
+                            <strong>S/ 6.00</strong>
+                        </div>
+                    </label>
+
+                    <label class="option-card">
+                        <input type="radio" name="tamano" value="Mediano (S/8)">
+                        <div class="card-content">
+                            <span>Mediano</span>
+                            <strong>S/ 8.00</strong>
+                        </div>
+                    </label>
+
+                    <label class="option-card">
+                        <input type="radio" name="tamano" value="Gigante (S/15)">
+                        <div class="card-content">
+                            <span>Gigante</span>
+                            <strong>S/ 15.00</strong>
+                        </div>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>2. Agrega tus Toppings</h3>
+                <p style="font-size: 1.4rem; margin-bottom: 1rem;">(Marca los que quieras)</p>
+                <div class="checkbox-grid">
+                    <label class="check-item"><input type="checkbox" value="Oreo"> 🍪 Oreo</label>
+                    <label class="check-item"><input type="checkbox" value="Lentejitas"> 🍬 Lentejitas</label>
+                    <label class="check-item"><input type="checkbox" value="Fudge"> 🍯 Fudge</label>
+                    <label class="check-item"><input type="checkbox" value="Chin Chin"> 🔴 Chin Chin</label>
+                    <label class="check-item"><input type="checkbox" value="Coco"> 🥥 Coco</label>
+                    <label class="check-item"><input type="checkbox" value="Granola"> 🥣 Granola</label>
+                </div>
+                <p id="mensaje-error" class="error-msg"></p>
+            </div>
+
+            <div class="form-section">
+                <h3>3. ¿Dónde estamos?</h3>
+                <p>Verifica si estamos cerca de ti antes de pedir:</p>
+                <div class="mapa-box">
+                    <p>📍 Estamos ubicados en: <strong>Av. Los Postres 123, Lima</strong></p>
+                    <p>🛵 Hacemos delivery a 3km a la redonda.</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-enviar" onclick="enviarPedido()">
+                Enviar Pedido por WhatsApp 💬
+            </button>
+
+        </form>
+    </div>
+
+    <script>
+        // 1. Variables Globales
+        let limiteMaximo = 2; 
+        const mensajeError = document.getElementById('mensaje-error'); 
+
+        // 2. Detectar cambios en el tamaño
+        const radiosTamano = document.querySelectorAll('input[name="tamano"]');
+        
+        radiosTamano.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const valor = e.target.value;
+                
+                // Definir límite según tamaño
+                if (valor.includes('15')) {
+                    limiteMaximo = 3;
+                } else {
+                    limiteMaximo = 2;
+                }
+                
+                // Si al cambiar de tamaño sobran toppings, los quitamos y avisamos
+                ajustarToppingsExcesivos();
+            });
+        });
+
+        // 3. Controlar los clicks en los Toppings
+        const checkboxesToppings = document.querySelectorAll('input[type="checkbox"]');
+
+        checkboxesToppings.forEach(box => {
+            box.addEventListener('change', () => {
+                const marcados = document.querySelectorAll('input[type="checkbox"]:checked').length;
+
+                // Si intenta marcar más de la cuenta
+                if (marcados > limiteMaximo) {
+                    box.checked = false; 
+                    mostrarError(`⚠️ Solo puedes elegir ${limiteMaximo} toppings para este tamaño.`);
+                } else {
+                    ocultarError(); 
+                }
+            });
+        });
+
+        // Función para mostrar el mensaje rojo en la página
+        function mostrarError(texto) {
+            mensajeError.textContent = texto;
+            mensajeError.style.display = "block"; 
+            
+            setTimeout(() => {
+                ocultarError();
+            }, 3000);
+        }
+
+        function ocultarError() {
+            mensajeError.style.display = "none";
+        }
+
+        // Función auxiliar para limpiar si cambian de tamaño
+        function ajustarToppingsExcesivos() {
+            const todosLosMarcados = document.querySelectorAll('input[type="checkbox"]:checked');
+            
+            if (todosLosMarcados.length > limiteMaximo) {
+                for (let i = limiteMaximo; i < todosLosMarcados.length; i++) {
+                    todosLosMarcados[i].checked = false;
+                }
+                mostrarError(`⚠️ Se ajustaron tus toppings al límite de ${limiteMaximo}.`);
+            } else {
+                ocultarError();
+            }
+        }
+
+        // 4. Enviar a WhatsApp (Igual que antes)
+        function enviarPedido() {
+            let tamanoElement = document.querySelector('input[name="tamano"]:checked');
+            if(!tamanoElement) { alert("Por favor elige un tamaño"); return; }
+            let tamano = tamanoElement.value;
+            
+            let toppings = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach((checkbox) => {
+                toppings.push(checkbox.value);
+            });
+            
+            let textoToppings = toppings.length > 0 ? toppings.join(", ") : "Sin toppings extra";
+
+            let mensaje = "Hola Dulces Capas! 🍰 Quiero hacer un pedido:%0A" +
+                          "- Tamaño: " + tamano + "%0A" +
+                          "- Toppings: " + textoToppings + "%0A" +
+                          "¿Cuál es el método de pago?";
+
+            window.open("https://wa.me/51999999999?text=" + mensaje, "_blank");
+        }
+    </script>
+    
+</body>
+</html>
